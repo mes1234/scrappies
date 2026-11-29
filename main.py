@@ -122,10 +122,7 @@ class WorldWindow(arcade.Window):
         resource_coverages = [
             self.get_resource_coverage(ground) for ground in self.world.grounds
         ]
-        resource_amounts = [
-            sum(resource.amount for resource in ground.resources)
-            for ground in self.world.grounds
-        ]
+        resource_amounts = [ground.resources.amount for ground in self.world.grounds]
         player_transitions = self.player_transitions
         transition_started = self.transition_started
 
@@ -139,7 +136,7 @@ class WorldWindow(arcade.Window):
 
     @staticmethod
     def get_resource_coverage(ground: Ground) -> float:
-        total_amount = sum(resource.amount for resource in ground.resources)
+        total_amount = ground.resources.amount
         if total_amount <= 0.0:
             return 0.0
         if total_amount <= 0.25:
@@ -173,9 +170,11 @@ class WorldWindow(arcade.Window):
                     (player.position.row, player.position.col),
                 ),
                 (player.position.row, player.position.col),
-                self.world.decision[player][-1]
-                if self.world.decision[player]
-                else None,
+                (
+                    self.world.decision[player][-1]
+                    if self.world.decision[player]
+                    else None
+                ),
             )
             for player in self.world.players
         ]
@@ -263,11 +262,15 @@ class WorldWindow(arcade.Window):
                                 if decision == PlayerDecision.Rest:
                                     self.rest_text.x = min(
                                         x + x_offset + 8,
-                                        self.MAP_LEFT + width - self.rest_text.content_width,
+                                        self.MAP_LEFT
+                                        + width
+                                        - self.rest_text.content_width,
                                     )
                                     self.rest_text.y = min(
                                         y + y_offset + 8 + 2 * sin(2 * pi * elapsed),
-                                        self.MAP_BOTTOM + height - self.rest_text.content_height,
+                                        self.MAP_BOTTOM
+                                        + height
+                                        - self.rest_text.content_height,
                                     )
                                     self.rest_text.draw()
         finally:

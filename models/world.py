@@ -50,6 +50,9 @@ class World:
             self.__evaluate_player_decision(
                 player, player_decision
             )
+            self._evaluate_player_state(
+                player
+            )
 
         if monotonic() >= self.__next_beast_spawn:
             beast_count = sum(
@@ -100,6 +103,18 @@ class World:
             player,
             player_decision,
             other_players_in_position,
+        )
+
+    def _evaluate_player_state(
+            self,
+            player: Player
+        ) -> None:
+        """
+        Evaluate player state, like happinnes, staravatione etc.
+        """
+        game_rules = GameRules()
+        return game_rules.evaluate_player_state(
+            player
         )
 
     def __get_other_players_in_position(

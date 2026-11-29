@@ -71,7 +71,7 @@ class GameRules:
     ) -> None:
         resource = ground.get_resource()
         if resource is not None:
-            player.resources.append(resource)
+            player.resources.amount = +resource.amount
 
     def __evaluate_store_resource(
         self,
@@ -81,9 +81,8 @@ class GameRules:
         if not isinstance(ground, HomeGround):
             return
 
-        resources = player.resources
-        ground.resources.extend(resources)
-        resources.clear()
+        ground.resources.amount = +player.resources.amount
+        player.resources.amount = 0
 
     def __evaluate_movement(
         self,
@@ -111,3 +110,8 @@ class GameRules:
 
         player.position = Position(row, column)
         return
+
+    ################
+    def evaluate_player_state(self, player: Player) -> None:
+
+        return None

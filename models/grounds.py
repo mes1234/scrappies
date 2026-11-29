@@ -1,6 +1,7 @@
 import random
 
 from models.abstractions import Ground, GroundType
+from models.resources import FoodResource
 
 HOME_COLUMN_RATIO = 0.2
 WALL_CLUSTER_COUNT = 12
@@ -97,12 +98,12 @@ class PlainGround(Ground):
     def __init__(self) -> None:
         super().__init__()
         self.type = GroundType.Plain
-        self.resources = []
+        self.resources = FoodResource(0.0)
         self._wilderness = 0.5
 
     @property
     def wealth(self) -> float:
-        w = len(self.resources) / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
+        w = self.resources.amount / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
 
         if w > 1.0:
             return 1.0
@@ -115,7 +116,7 @@ class WallGround(Ground):
     def __init__(self) -> None:
         super().__init__()
         self.type = GroundType.Wall
-        self.resources = []
+        self.resources = FoodResource(0.0)
         self._wilderness = 1.0
 
     @property
@@ -130,12 +131,12 @@ class WaterGround(Ground):
     def __init__(self) -> None:
         super().__init__()
         self.type = GroundType.Water
-        self.resources = []
+        self.resources = FoodResource(0.0)
         self._wilderness = 1.0
 
     @property
     def wealth(self) -> float:
-        w = len(self.resources) / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
+        w = self.resources.amount / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
 
         if w > 1.0:
             return 1.0
@@ -151,12 +152,12 @@ class HomeGround(Ground):
     def __init__(self) -> None:
         super().__init__()
         self.type = GroundType.Home
-        self.resources = []
+        self.resources = FoodResource(0.0)
         self._wilderness = 0.0
 
     @property
     def wealth(self) -> float:
-        w = len(self.resources) / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
+        w = self.resources.amount / self.MAX_RESOURCE + random.uniform(-0.1, 0.1)
 
         if w > 1.0:
             return 1.0

@@ -84,15 +84,17 @@ class PlayerState(Enum):
 class Resource(ABC):
     amount: Clamped
 
+    @abstractmethod
+    def split(self) -> Resource: ...
+
 
 class Player(ABC):
 
     position: Position
-    resources: list[Resource] = []
+    resources: Resource
     stamina: Clamped
     health: Clamped
     happiness: Clamped
-    fullness: Clamped
 
     @abstractmethod
     def make_decision(
@@ -101,7 +103,7 @@ class Player(ABC):
 
 
 class Ground(ABC):
-    resources: list[Resource]
+    resources: Resource
 
     _wilderness: float
 
@@ -119,7 +121,7 @@ class Ground(ABC):
 
     def add_resource(self, resource: Resource) -> None:
         """only gods can add resources to ground (aka World)"""
-        self.resources.append(resource)
+        self.resources.amount = +resource.amount
 
     def get_resource(self) -> Resource | None:
         """some players can try to obtain resource, but sometimes they fail"""
@@ -128,7 +130,7 @@ class Ground(ABC):
         if random.random() < self.wilderness:
             return None
 
-        return self.resources.pop(random.randrange(len(self.resources)))
+        return self.resources.split()
 
 
 @dataclass
