@@ -28,7 +28,9 @@ class WorldWindow(arcade.Window):
     TILE_SIZE = 20
     MAP_LEFT = 20
     MAP_BOTTOM = 80
-    WINDOW_WIDTH = COLUMNS * TILE_SIZE + 2 * MAP_LEFT
+    SUMMARY_WIDTH = 410
+    MAP_WIDTH = COLUMNS * TILE_SIZE
+    WINDOW_WIDTH = MAP_WIDTH + SUMMARY_WIDTH + 2 * MAP_LEFT
     WINDOW_HEIGHT = MAP_BOTTOM + ROWS * TILE_SIZE + 60
     MOVE_DURATION = 1.0
 
@@ -116,6 +118,15 @@ class WorldWindow(arcade.Window):
             (170, 176, 185),
             14,
         )
+        self.game_over_text = arcade.Text(
+            "GAME OVER",
+            self.MAP_LEFT + self.MAP_WIDTH / 2,
+            self.WINDOW_HEIGHT / 2,
+            (245, 90, 90),
+            36,
+            anchor_x="center",
+            anchor_y="center",
+        )
 
     def on_draw(self) -> None:
         ground_types = [get_ground_type(ground) for ground in self.world.grounds]
@@ -133,6 +144,9 @@ class WorldWindow(arcade.Window):
         self.show_players(player_transitions, monotonic() - transition_started)
         self.show_home_resource_amounts(ground_types, resource_amounts)
         self.show_legend()
+        self.show_summary()
+        if self.world.game_over:
+            self.game_over_text.draw()
 
     @staticmethod
     def get_resource_coverage(ground: Ground) -> float:
@@ -148,7 +162,7 @@ class WorldWindow(arcade.Window):
         return 1.0
 
     def on_update(self, delta_time: float) -> None:
-        if self.world.config.speed <= 0:
+        if self.world.game_over or self.world.config.speed <= 0:
             return
 
         self.world_update_elapsed += delta_time
@@ -200,6 +214,87 @@ class WorldWindow(arcade.Window):
             )
             self.player_legend_texts[index].draw()
         self.quit_text.draw()
+
+    def show_summary(self) -> None:
+        players = self.world.players
+        left = self.MAP_LEFT + self.MAP_WIDTH + self.MAP_LEFT
+        top = self.MAP_BOTTOM + self.ROWS * self.TILE_SIZE
+        label_width = 95
+        column_width = (self.SUMMARY_WIDTH - label_width - 12) / max(
+            1, len(players)
+        )
+        row_height = 25
+
+        arcade.draw_text(
+            "Player summary",
+            left,
+            top + 12,
+            (235, 238, 242),
+            15,
+        )
+
+        rows: list[tuple[str, list[str]]] = [
+            ("State", [player.state.value for player in players]),
+            ("Stamina", [f"{player.stamina:.2f}" for player in players]),
+            ("Health", [f"{player.health:.2f}" for player in players]),
+            ("Happiness", [f"{player.happiness:.2f}" for player in players]),
+            (
+                "Resources",
+                [f"{player.resources.amount:.2f}" for player in players],
+            ),
+            (
+                "Position",
+                [
+                    f"{player.position.row},{player.position.col}"
+                    for player in players
+                ],
+            ),
+        ]
+
+        def draw_row(y: float, label: str, values: list[str]) -> None:
+            arcade.draw_lbwh_rectangle_outline(
+                left,
+                y,
+                self.SUMMARY_WIDTH,
+                row_height,
+                (77, 84, 92),
+            )
+            arcade.draw_text(
+                label,
+                left + 6,
+                y + row_height / 2,
+                (220, 224, 230),
+                10,
+                anchor_y="center",
+            )
+            for index, value in enumerate(values):
+                arcade.draw_lbwh_rectangle_outline(
+                    left + label_width + index * column_width,
+                    y,
+                    column_width,
+                    row_height,
+                    (77, 84, 92),
+                )
+                arcade.draw_text(
+                    value,
+                    left + label_width + (index + 0.5) * column_width,
+                    y + row_height / 2,
+                    (235, 238, 242),
+                    9,
+                    anchor_x="center",
+                    anchor_y="center",
+                )
+
+        header_top = top - 18
+        headers = []
+        name_counts: dict[str, int] = {}
+        for player in players:
+            name = get_player_name(player)
+            name_counts[name] = name_counts.get(name, 0) + 1
+            headers.append(f"{name} {name_counts[name]}" if name == "Beast" else name)
+        draw_row(header_top - row_height, "Stat", headers)
+        for index, (label, values) in enumerate(rows, start=2):
+            draw_row(header_top - index * row_height, label, values)
 
     def show_players(
         self,

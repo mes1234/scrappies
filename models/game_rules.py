@@ -2,6 +2,7 @@ from models.abstractions import (
     Ground,
     Player,
     PlayerDecision,
+    PlayerState,
     Position,
     Resource,
     WorldConfig,
@@ -71,7 +72,7 @@ class GameRules:
     ) -> None:
         resource = ground.get_resource()
         if resource is not None:
-            player.resources.amount = +resource.amount
+            player.resources.amount = player.resources.amount + resource.amount
 
     def __evaluate_store_resource(
         self,
@@ -81,8 +82,10 @@ class GameRules:
         if not isinstance(ground, HomeGround):
             return
 
-        ground.resources.amount = +player.resources.amount
-        player.resources.amount = 0
+        ground.resources.amount = (
+            ground.resources.amount + player.resources.amount / 2.0
+        )
+        player.resources.amount = player.resources.amount / 2.0
 
     def __evaluate_movement(
         self,
@@ -113,5 +116,7 @@ class GameRules:
 
     ################
     def evaluate_player_state(self, player: Player) -> None:
-
+        player.resources.amount = player.resources.amount - 0.01
+        if player.resources.amount <= 0.0:
+            player.state = PlayerState.Dead
         return None

@@ -89,7 +89,7 @@ class Resource(ABC):
 
 
 class Player(ABC):
-
+    state: PlayerState
     position: Position
     resources: Resource
     stamina: Clamped

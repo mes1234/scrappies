@@ -6,6 +6,7 @@ from models.abstractions import (
     Ground,
     Player,
     PlayerDecision,
+    PlayerState,
     Position,
     WorldConfig,
 )
@@ -39,9 +40,18 @@ class World:
             player: [] for player in self.__players
         }
         self.__next_beast_spawn = monotonic() + self.BEAST_SPAWN_INTERVAL
+        self.game_over = False
 
     def step(self) -> None:
-        for player in self.__players:
+        if self.game_over:
+            return
+
+        for player in self.__players.copy():
+            if player.state == PlayerState.Dead:
+                if self.__handle_dead_player(player):
+                    return
+                continue
+
             surroundings = self.__get_player_context(player.position)
             player_decision = player.make_decision(surroundings)
             history = self.__decisions.setdefault(player, [])
@@ -53,6 +63,8 @@ class World:
             self._evaluate_player_state(
                 player
             )
+            if self.__handle_dead_player(player):
+                return
 
         if monotonic() >= self.__next_beast_spawn:
             beast_count = sum(
@@ -71,6 +83,19 @@ class World:
                 self.__players.append(beast)
                 self.__decisions[beast] = []
             self.__next_beast_spawn += self.BEAST_SPAWN_INTERVAL
+
+    def __handle_dead_player(self, player: Player) -> bool:
+        if player.state != PlayerState.Dead:
+            return False
+        if isinstance(player, Beast):
+            self.__remove_player(player)
+            return False
+        self.game_over = True
+        return True
+
+    def __remove_player(self, player: Player) -> None:
+        self.__players.remove(player)
+        self.__decisions.pop(player, None)
 
     @property
     def grounds(self) -> list[Ground]:
