@@ -1,5 +1,12 @@
-from models.abstractions import Ground, Player, PlayerDecision, Position, WorldConfig
-from models.grounds import WallGround, WaterGround
+from models.abstractions import (
+    Ground,
+    Player,
+    PlayerDecision,
+    Position,
+    Resource,
+    WorldConfig,
+)
+from models.grounds import HomeGround, WallGround, WaterGround
 
 
 class GameRules:
@@ -21,6 +28,11 @@ class GameRules:
                 column = player.position.col % config.columns
                 current_ground = grounds[row * config.columns + column]
                 self.__evaluate_collect_resource(player, current_ground)
+            case PlayerDecision.Store_Resource:
+                row = player.position.row % config.rows
+                column = player.position.col % config.columns
+                current_ground = grounds[row * config.columns + column]
+                self.__evaluate_store_resource(player, current_ground)
             case (
                 PlayerDecision.Go_North
                 | PlayerDecision.Go_North_East
@@ -57,8 +69,21 @@ class GameRules:
         player: Player,
         ground: Ground,
     ) -> None:
-        # Placeholder for future resource collection implementation.
-        return
+        resource = ground.get_resource()
+        if resource is not None:
+            player.resources.append(resource)
+
+    def __evaluate_store_resource(
+        self,
+        player: Player,
+        ground: Ground,
+    ) -> None:
+        if not isinstance(ground, HomeGround):
+            return
+
+        resources = player.resources
+        ground.resources.extend(resources)
+        resources.clear()
 
     def __evaluate_movement(
         self,

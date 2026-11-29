@@ -55,7 +55,10 @@ class PlayerDecision(Enum):
 
     Rest = "rest"
     Attack = "attack"
+
     Collect_Resource = "collect_resource"
+    Store_Resource = "store_resource"
+    Store_Resouce = Store_Resource
 
     Go_North = "go_north"
     Go_North_East = "go_north_east"
@@ -85,6 +88,7 @@ class Resource(ABC):
 class Player(ABC):
 
     position: Position
+    resources: list[Resource] = []
     stamina: Clamped
     health: Clamped
     happiness: Clamped

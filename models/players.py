@@ -1,6 +1,6 @@
 import random
 
-from models.abstractions import Direction, Ground, Player, PlayerDecision
+from models.abstractions import Direction, Ground, Player, PlayerDecision, Resource
 
 
 class Scrapper(Player):

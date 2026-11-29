@@ -122,6 +122,10 @@ class WorldWindow(arcade.Window):
         resource_coverages = [
             self.get_resource_coverage(ground) for ground in self.world.grounds
         ]
+        resource_amounts = [
+            sum(resource.amount for resource in ground.resources)
+            for ground in self.world.grounds
+        ]
         player_transitions = self.player_transitions
         transition_started = self.transition_started
 
@@ -130,6 +134,7 @@ class WorldWindow(arcade.Window):
 
         self.show_grounds(ground_types, resource_coverages)
         self.show_players(player_transitions, monotonic() - transition_started)
+        self.show_home_resource_amounts(ground_types, resource_amounts)
         self.show_legend()
 
     @staticmethod
@@ -300,6 +305,28 @@ class WorldWindow(arcade.Window):
                     bottom + self.TILE_SIZE / 2,
                     self.TILE_SIZE / 2 * resource_coverage,
                     self.RESOURCE_COLOR,
+                )
+
+    def show_home_resource_amounts(
+        self,
+        ground_types: list[GroundType],
+        resource_amounts: list[float],
+    ) -> None:
+        for index, (ground_type, resource_amount) in enumerate(
+            zip(ground_types, resource_amounts)
+        ):
+            if ground_type == GroundType.Home:
+                row, column = divmod(index, self.COLUMNS)
+                left = self.MAP_LEFT + column * self.TILE_SIZE
+                bottom = self.MAP_BOTTOM + (self.ROWS - 1 - row) * self.TILE_SIZE
+                arcade.draw_text(
+                    f"{resource_amount:.2g}",
+                    left + self.TILE_SIZE / 2,
+                    bottom + self.TILE_SIZE / 2,
+                    (28, 31, 38),
+                    8,
+                    anchor_x="center",
+                    anchor_y="center",
                 )
 
 
