@@ -39,7 +39,6 @@ class WorldWindow(arcade.Window):
         GroundType.Home: (202, 151, 78),
     }
     RESOURCE_COLOR = (232, 196, 86)
-    RESOURCE_RADIUS = 2.5
     PLAYER_COLORS = {
         "A": (245, 214, 96),
         "B": (245, 125, 190),
@@ -296,48 +295,10 @@ class WorldWindow(arcade.Window):
                 border_width=1,
             )
             if resource_coverage > 0.0:
-                covered_height = self.TILE_SIZE * resource_coverage
-                radius = min(
-                    self.RESOURCE_RADIUS,
-                    self.TILE_SIZE / 2,
-                    covered_height / 2,
-                )
-                arcade.draw_lbwh_rectangle_filled(
-                    left + radius,
-                    bottom,
-                    self.TILE_SIZE - 2 * radius,
-                    covered_height,
-                    self.RESOURCE_COLOR,
-                )
-                arcade.draw_lbwh_rectangle_filled(
-                    left,
-                    bottom + radius,
-                    self.TILE_SIZE,
-                    covered_height - 2 * radius,
-                    self.RESOURCE_COLOR,
-                )
                 arcade.draw_circle_filled(
-                    left + radius,
-                    bottom + radius,
-                    radius,
-                    self.RESOURCE_COLOR,
-                )
-                arcade.draw_circle_filled(
-                    left + self.TILE_SIZE - radius,
-                    bottom + radius,
-                    radius,
-                    self.RESOURCE_COLOR,
-                )
-                arcade.draw_circle_filled(
-                    left + radius,
-                    bottom + covered_height - radius,
-                    radius,
-                    self.RESOURCE_COLOR,
-                )
-                arcade.draw_circle_filled(
-                    left + self.TILE_SIZE - radius,
-                    bottom + covered_height - radius,
-                    radius,
+                    left + self.TILE_SIZE / 2,
+                    bottom + self.TILE_SIZE / 2,
+                    self.TILE_SIZE / 2 * resource_coverage,
                     self.RESOURCE_COLOR,
                 )
 
