@@ -354,6 +354,52 @@ class WorldWindow(arcade.Window):
                                 label.x = x + x_offset
                                 label.y = y + y_offset
                                 label.draw()
+                                if (
+                                    decision == PlayerDecision.Collect_Resource
+                                    and progress < 1.0
+                                ):
+                                    alpha = round(255 * (1.0 - progress))
+                                    for resource_index, spread in enumerate(
+                                        (-6.0, 0.0, 6.0)
+                                    ):
+                                        arc = (
+                                            progress * pi
+                                            + resource_index * 2 * pi / 3
+                                        )
+                                        arcade.draw_circle_filled(
+                                            x
+                                            + x_offset
+                                            + spread
+                                            + 2.0 * sin(arc),
+                                            y
+                                            + y_offset
+                                            + 10
+                                            + 10 * progress
+                                            - 2.0
+                                            * resource_index,
+                                            2.0,
+                                            (*self.RESOURCE_COLOR, alpha),
+                                        )
+                                if decision == PlayerDecision.Attack and progress < 1.0:
+                                    impact_radius = 7.0 + 8.0 * progress
+                                    alpha = round(220 * (1.0 - progress))
+                                    arcade.draw_circle_outline(
+                                        x + x_offset,
+                                        y + y_offset,
+                                        impact_radius,
+                                        (245, 90, 90, alpha),
+                                        border_width=2,
+                                    )
+                                    arcade.draw_text(
+                                        "!",
+                                        x + x_offset,
+                                        y + y_offset + 8 + 6 * progress,
+                                        (255, 225, 225, alpha),
+                                        18,
+                                        bold=True,
+                                        anchor_x="center",
+                                        anchor_y="center",
+                                    )
                                 if decision == PlayerDecision.Rest:
                                     self.rest_text.x = min(
                                         x + x_offset + 8,

@@ -104,7 +104,7 @@ class Player(ABC):
 
 class Ground(ABC):
     resources: Resource
-
+    type: GroundType
     _wilderness: float
 
     @property

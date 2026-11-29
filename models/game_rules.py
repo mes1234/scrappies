@@ -1,3 +1,5 @@
+import random
+
 from models.abstractions import (
     Ground,
     Player,
@@ -8,6 +10,7 @@ from models.abstractions import (
     WorldConfig,
 )
 from models.grounds import HomeGround, WallGround, WaterGround
+from models.players import Beast
 
 
 class GameRules:
@@ -62,8 +65,28 @@ class GameRules:
         player: Player,
         other_players_in_position: list[Player],
     ) -> None:
-        # Placeholder for future attack implementation.
-        return
+        targets = [
+            other_player
+            for other_player in other_players_in_position
+            if other_player.state != PlayerState.Dead
+        ]
+        if not targets:
+            return
+
+        prey = random.choice(targets)
+        attacker_chance = player.health * random.uniform(0.8, 1.2)
+        prey_chance = prey.health * random.uniform(0.8, 1.2)
+
+        if attacker_chance > prey_chance:
+            stolen_resources = prey.resources.amount / 2.0
+            player.resources.amount += stolen_resources
+            prey.resources.amount -= stolen_resources
+            prey.health *= 0.5
+        else:
+            player.health *= 0.25
+
+        player.stamina *= 0.5
+        prey.stamina *= 0.5
 
     def __evaluate_collect_resource(
         self,
@@ -110,12 +133,15 @@ class GameRules:
         destination = grounds[row * config.columns + column]
         if isinstance(destination, (WallGround, WaterGround)):
             return
+        if isinstance(player, Beast) and isinstance(destination, HomeGround):
+            return
 
         player.position = Position(row, column)
         return
 
     ################
     def evaluate_player_state(self, player: Player) -> None:
+        player.stamina = player.stamina + 0.05
         player.resources.amount = player.resources.amount - 0.01
         if player.resources.amount <= 0.0:
             player.state = PlayerState.Dead
